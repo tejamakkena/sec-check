@@ -24,8 +24,21 @@ body{
   background-attachment:fixed;
 }
 a{color:var(--blue2)}
+[hidden]{display:none !important}
 code,pre{font-family:var(--mono)}
 ::selection{background:rgba(59,130,246,.3)}
 .page{max-width:var(--page-width);margin:0 auto;padding:clamp(16px,4vw,40px)}
 .back{display:inline-block;margin-bottom:18px;font-size:.85rem;color:var(--muted);text-decoration:none}
 .back:hover{color:var(--text)}
+
+/* Page header, sections and footer used by guide pages (pihole.html).
+   Set --accent and --accent2 to tint the kicker. */
+.hdr{position:relative;border:1px solid var(--border);border-radius:18px;background:linear-gradient(160deg,#0d1826,#09111f);padding:clamp(20px,4vw,34px);overflow:hidden;box-shadow:var(--sh)}
+.hdr::after{content:"";position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,transparent,var(--blue) 25%,var(--accent,var(--green)) 60%,var(--purple) 85%,transparent)}
+.kicker{display:inline-block;margin-bottom:12px;font-family:var(--mono);font-size:.7rem;letter-spacing:.22em;text-transform:uppercase;color:var(--accent2,var(--green2));background:rgba(255,255,255,.04);border:1px solid var(--border2);padding:4px 12px;border-radius:var(--pill)}
+h1{color:var(--text);font-size:clamp(1.6rem,4.4vw,2.4rem);line-height:1.15;letter-spacing:-.02em;margin-bottom:10px}
+.sub{max-width:680px}
+.section{margin-top:clamp(32px,5vw,52px)}
+.section h2.title{color:var(--text);font-size:1.25rem;margin-bottom:12px;scroll-margin-top:16px}
+.note{font-size:.88rem;color:var(--muted)}
+footer{margin-top:48px;padding-top:18px;border-top:1px solid var(--border);font-size:.82rem;color:var(--muted)}
