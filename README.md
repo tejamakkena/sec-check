@@ -7,6 +7,7 @@ Two things live here:
 - **[Personal Digital Security Blueprint](https://tejamakkena.github.io/sec-check/)**: a visual guide to protecting your identity, money, devices and data.
 - **[sec-check scanner](https://tejamakkena.github.io/sec-check/scan.html)**: a security check for apps built with AI tools such as Lovable, Bolt, Cursor, Replit and v0.
 - **[Security news](https://tejamakkena.github.io/sec-check/news.html)**: the latest headlines from security agencies and news sites, each linking to the original story.
+- **[Pi-hole guide](https://tejamakkena.github.io/sec-check/pihole.html)**: set up Pi-hole on a Raspberry Pi to block ads, trackers and known malicious domains for every device on your Wi-Fi.
 
 ## sec-check scanner
 

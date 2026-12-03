@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<meta name="description" content="Step-by-step guide to setting up Pi-hole on a Raspberry Pi so every device on your Wi-Fi blocks ads, trackers and known malicious domains."/>
+<title>Pi-hole Setup Guide</title>
+<link rel="stylesheet" href="assets/site.css"/>
+<style>
+:root{--page-width:860px;--glow:rgba(239,68,68,.05);--accent:var(--red);--accent2:var(--red2)}
+
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin-top:20px}
+.fact{padding:12px 14px;border:1px solid var(--border);border-radius:var(--r-sm);background:rgba(255,255,255,.02)}
+.fact b{display:block;color:var(--text);font-size:.95rem}
+.fact span{font-size:.82rem;color:var(--muted)}
+
+.how{display:flex;flex-wrap:wrap;align-items:center;gap:8px;font-family:var(--mono);font-size:.8rem}
+.how .box{padding:8px 12px;border:1px solid var(--border2);border-radius:var(--r-sm);background:var(--card);color:var(--text)}
+.how .box.pi{border-color:rgba(239,68,68,.45);background:rgba(239,68,68,.08)}
+.how .arr{color:var(--muted)}
+
+.list{padding-left:20px}
+.list li{margin-top:6px}
+.list li::marker{color:var(--muted)}
+
+.steps{counter-reset:step;display:grid;grid-template-columns:minmax(0,1fr);gap:12px}
+.step{position:relative;padding:18px 18px 18px 64px;border:1px solid var(--border);border-radius:var(--r);background:var(--card)}
+.step::before{counter-increment:step;content:counter(step,decimal-leading-zero);position:absolute;left:18px;top:18px;font-family:var(--mono);font-weight:800;font-size:1rem;color:var(--red2)}
+.step h3{color:var(--text);font-size:1.05rem;margin-bottom:6px}
+.step p+p,.step p+.code,.step .code+p,.step ul+p,.step p+ul{margin-top:8px}
+.step ul{padding-left:18px}
+.step li{margin-top:4px}
+@media (max-width:560px){.step{padding:16px}.step::before{position:static;display:block;margin-bottom:4px}}
+
+.code{position:relative;display:flex;align-items:flex-start;gap:8px;border:1px solid var(--border2);border-radius:var(--r-sm);background:#0a101b}
+.code pre{flex:1;min-width:0;overflow-x:auto;padding:10px 12px;font-size:.84rem;line-height:1.5;color:var(--green2)}
+.code button{flex:none;margin:6px;font:inherit;font-size:.74rem;font-weight:600;cursor:pointer;border-radius:var(--pill);padding:4px 10px;border:1px solid var(--border2);background:var(--card2);color:var(--body)}
+.code button:hover{border-color:var(--blue2);color:var(--text)}
+.code button:focus-visible{outline:2px solid var(--blue2);outline-offset:2px}
+code{font-size:.88em;color:var(--text);background:rgba(255,255,255,.06);padding:1px 5px;border-radius:5px}
+pre code{background:none;padding:0;color:inherit;font-size:inherit}
+
+.callout{margin-top:12px;padding:12px 14px;border-radius:var(--r-sm);border:1px solid rgba(245,158,11,.35);background:rgba(245,158,11,.07);font-size:.9rem}
+.callout b{color:var(--amber2)}
+.callout.ok{border-color:rgba(16,185,129,.35);background:rgba(16,185,129,.07)}
+.callout.ok b{color:var(--green2)}
+
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px}
+.card{padding:14px 16px;border:1px solid var(--border);border-radius:var(--r);background:var(--card);font-size:.9rem}
+.card h3{color:var(--text);font-size:.98rem;margin-bottom:4px}
+
+table{width:100%;border-collapse:collapse;font-size:.88rem}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--border);vertical-align:top}
+th{color:var(--muted);font-weight:600;font-size:.78rem;text-transform:uppercase;letter-spacing:.08em}
+td:first-child{white-space:nowrap}
+.table-wrap{overflow-x:auto;border:1px solid var(--border);border-radius:var(--r);background:var(--card)}
+
+.toc{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+.toc a{font-size:.82rem;font-weight:600;text-decoration:none;color:var(--body);padding:5px 11px;border:1px solid var(--border2);border-radius:var(--pill);background:var(--card)}
+.toc a:hover{color:var(--text);border-color:var(--blue2)}
+</style>
+</head>
+<body>
+<div class="page">
+  <a class="back" href="./">← Personal Digital Security Blueprint</a>
+
+  <header class="hdr">
+    <div class="kicker">Home network · Guide</div>
+    <h1>Block ads, trackers and malware domains on your whole Wi-Fi with Pi-hole</h1>
+    <p class="sub">Pi-hole turns a Raspberry Pi into your network's DNS server. Every phone, laptop, TV and smart speaker on your Wi-Fi asks it where websites live, and it refuses to answer for known ad, tracking and malicious domains. You set it up once, and it protects devices that can't run an ad blocker, such as smart TVs and games consoles.</p>
+    <div class="facts">
+      <div class="fact"><b>About 30 minutes</b><span>Most of it is waiting for downloads</span></div>
+      <div class="fact"><b>Free</b><span>Open source. You only need the Pi</span></div>
+      <div class="fact"><b>No device setup</b><span>One router change covers every device</span></div>
+      <div class="fact"><b>Easy to undo</b><span>Point the router back and it's gone</span></div>
+    </div>
+    <nav class="toc" aria-label="On this page">
+      <a href="#need">What you need</a>
+      <a href="#install">Install</a>
+      <a href="#router">Connect your network</a>
+      <a href="#check">Check it works</a>
+      <a href="#gaps">What it can't block</a>
+      <a href="#upkeep">Upkeep</a>
+      <a href="#commands">Commands</a>
+    </nav>
+  </header>
+
+  <section class="section" aria-labelledby="how-title">
+    <h2 class="title" id="how-title">How it works</h2>
+    <div class="how" aria-label="A device asks Pi-hole for an address. Pi-hole blocks known bad domains and forwards the rest to a public DNS provider.">
+      <span class="box">Your phone</span><span class="arr">→ "where is ads.example?" →</span>
+      <span class="box pi">Pi-hole</span><span class="arr">→ blocked: 0.0.0.0</span>
+    </div>
+    <div class="how" style="margin-top:8px">
+      <span class="box">Your phone</span><span class="arr">→ "where is bank.com?" →</span>
+      <span class="box pi">Pi-hole</span><span class="arr">→</span><span class="box">Quad9 / Cloudflare</span><span class="arr">→ real address</span>
+    </div>
+    <p class="note" style="margin-top:12px">Blocking happens by domain name, before any connection is made, so blocked ads and trackers never download. Pi-hole is a filter, not antivirus: it lowers your exposure to known-bad sites but doesn't replace updates, MFA or a password manager.</p>
+  </section>
+
+  <section class="section" aria-labelledby="need">
+    <h2 class="title" id="need">What you need</h2>
+    <ul class="list">
+      <li><b>A Raspberry Pi.</b> Any model from the Pi 3 onwards is plenty. A Pi Zero 2 W works too. Pi-hole needs about 512MB of RAM and 2GB of storage.</li>
+      <li><b>A microSD card</b> of 8GB or more, and a computer with a card reader.</li>
+      <li><b>A reliable power supply.</b> Use the official one if you can. If the Pi loses power, your network loses DNS until it's back.</li>
+      <li><b>An Ethernet cable</b> to plug the Pi into your router. This is optional but recommended: wired is more reliable than Wi-Fi for something every device depends on.</li>
+      <li><b>Access to your router's admin page.</b> The address and login are usually on a sticker on the router.</li>
+    </ul>
+  </section>
+
+  <section class="section" aria-labelledby="install">
+    <h2 class="title" id="install">Install Pi-hole</h2>
+    <div class="steps">
+      <div class="step">
+        <h3>Flash Raspberry Pi OS Lite</h3>
+        <p>Install <a href="https://www.raspberrypi.com/software/" target="_blank" rel="noopener noreferrer">Raspberry Pi Imager</a> on your computer. Choose your Pi model, then <b>Raspberry Pi OS Lite (64-bit)</b> (under "Raspberry Pi OS (other)"), then your microSD card.</p>
+        <p>When Imager offers to customise the OS, set:</p>
+        <ul>
+          <li>Hostname: <code>pihole</code></li>
+          <li>A username and a strong password (not "pi" and "raspberry")</li>
+          <li>Your Wi-Fi name and password, only if you won't use Ethernet</li>
+          <li>Enable SSH, with password authentication</li>
+        </ul>
+        <p>Write the card, put it in the Pi, connect Ethernet, and power it on. Give it two minutes to boot.</p>
+      </div>
+
+      <div class="step">
+        <h3>Give the Pi a fixed address</h3>
+        <p>Your devices will be told to use the Pi's IP address for DNS, so it must never change. The easiest way is a <b>DHCP reservation</b> on your router:</p>
+        <ul>
+          <li>Open your router's admin page and find the list of connected devices. The Pi appears as <code>pihole</code>.</li>
+          <li>Note its IP address, for example <code>192.168.1.50</code>.</li>
+          <li>Look for "DHCP reservation", "Address reservation" or "Static lease", and reserve that address for the Pi.</li>
+        </ul>
+        <p>The rest of this guide uses <code>192.168.1.50</code>. Replace it with your Pi's address.</p>
+      </div>
+
+      <div class="step">
+        <h3>Connect to the Pi and update it</h3>
+        <p>On your computer, open Terminal (Mac or Linux) or PowerShell (Windows) and connect with the username you chose:</p>
+        <div class="code"><pre><code>ssh yourname@pihole.local</code></pre></div>
+        <p>If <code>pihole.local</code> doesn't resolve, use the IP address instead: <code>ssh yourname@192.168.1.50</code>. Type <code>yes</code> to trust the key the first time. Then bring the system up to date:</p>
+        <div class="code"><pre><code>sudo apt update &amp;&amp; sudo apt full-upgrade -y</code></pre></div>
+      </div>
+
+      <div class="step">
+        <h3>Run the Pi-hole installer</h3>
+        <p>This is the official one-line installer:</p>
+        <div class="code"><pre><code>curl -sSL https://install.pi-hole.net | bash</code></pre></div>
+        <p>Piping a script from the internet into a shell is a trust decision. If you'd rather read it first, download it, look through it, then run it:</p>
+        <div class="code"><pre><code>wget -O basic-install.sh https://install.pi-hole.net
+less basic-install.sh
+sudo bash basic-install.sh</code></pre></div>
+        <p>The installer asks a few questions. The defaults are fine. When it asks for an <b>upstream DNS provider</b>, Quad9 (filters known malware domains too) or Cloudflare are good choices. Keep the suggested blocklist.</p>
+        <p>At the end it shows the admin page address and a password. You'll set your own password next.</p>
+      </div>
+
+      <div class="step">
+        <h3>Set your admin password</h3>
+        <div class="code"><pre><code>pihole setpassword</code></pre></div>
+        <p>Then let your user run Pi-hole commands without typing the password each time:</p>
+        <div class="code"><pre><code>sudo usermod -aG pihole $USER</code></pre></div>
+        <p>Log out and back in for that to take effect.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="router">
+    <h2 class="title" id="router">Point your network at Pi-hole</h2>
+    <p>Pi-hole is running but nothing uses it yet. Pick the first option your router supports.</p>
+    <div class="steps" style="margin-top:12px">
+      <div class="step">
+        <h3>Best: set the router's DNS server to the Pi</h3>
+        <p>In your router's admin page, find the <b>DHCP</b> or <b>LAN</b> settings (not the WAN or Internet settings). Set the DNS server handed out to devices to your Pi's address, <code>192.168.1.50</code>, and save.</p>
+        <div class="callout"><b>Don't add a second public DNS server</b> such as <code>8.8.8.8</code> as a backup. Devices use whichever server they like, so ads leak through. If the router insists on two, enter the Pi's address in both boxes.</div>
+        <p>Devices pick up the change when they reconnect. Turn Wi-Fi off and on, or restart them.</p>
+      </div>
+      <div class="step">
+        <h3>If your router won't let you: let Pi-hole hand out addresses</h3>
+        <p>Many internet-provider routers lock the DNS setting. In that case Pi-hole can take over DHCP, the job of handing out addresses:</p>
+        <ul>
+          <li>In the Pi-hole admin page, open <b>Settings → DHCP</b>, enable the DHCP server, and check the address range and router (gateway) address match your network.</li>
+          <li>Then turn off DHCP on your router. Only one DHCP server may run on a network.</li>
+        </ul>
+        <p>If you remove the Pi later, remember to turn the router's DHCP back on first.</p>
+      </div>
+      <div class="step">
+        <h3>Last resort: set DNS on each device</h3>
+        <p>In each device's Wi-Fi or network settings, change DNS from automatic to manual and enter the Pi's address. This works, but you have to repeat it for every device and it doesn't cover guests.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="check">
+    <h2 class="title" id="check">Check it works</h2>
+    <ul class="list">
+      <li>On a device on your Wi-Fi, open <a href="http://pi.hole/admin" rel="noopener noreferrer">http://pi.hole/admin</a> (or <code>http://192.168.1.50/admin</code>) and log in. The dashboard should show queries climbing.</li>
+      <li>Open <b>Query Log</b>. You should see your devices by name or address, with some requests marked as blocked.</li>
+      <li>From a computer, ask the Pi about a common ad domain. A blocked domain comes back as <code>0.0.0.0</code>:</li>
+    </ul>
+    <div class="code" style="margin-top:10px"><pre><code>nslookup doubleclick.net 192.168.1.50</code></pre></div>
+    <div class="callout ok"><b>Something broke?</b> If a site or app stops working, find the domain in the Query Log and click to allow it. To pause all blocking for five minutes, run <code>pihole disable 5m</code> or use the Disable button in the admin page.</div>
+  </section>
+
+  <section class="section" aria-labelledby="gaps">
+    <h2 class="title" id="gaps">What Pi-hole can't block</h2>
+    <p>Pi-hole only sees DNS requests that come to it. These get around it:</p>
+    <div class="cards" style="margin-top:12px">
+      <div class="card"><h3>Encrypted DNS on a device</h3>A browser or phone set to its own secure DNS provider skips Pi-hole. Check Chrome's "Use secure DNS" isn't set to a custom provider, Android's Private DNS is Off or Automatic, and remember iCloud Private Relay bypasses it in Safari.</div>
+      <div class="card"><h3>IPv6 DNS from the router</h3>Some routers also advertise their own IPv6 DNS server. Devices may use it instead. Turn that off in the router's IPv6 settings, or set it to the Pi's IPv6 address.</div>
+      <div class="card"><h3>Ads from the same domain</h3>YouTube and some apps serve ads from the same servers as the content. DNS blocking can't separate the two, so a browser ad blocker is still useful.</div>
+      <div class="card"><h3>Other networks</h3>It protects devices only while they're on your Wi-Fi. On mobile data or public Wi-Fi, use a VPN and keep your other protections.</div>
+    </div>
+    <div class="callout"><b>Never expose Pi-hole to the internet.</b> Don't port-forward port 53 or the admin page on your router. An open DNS server gets abused in attacks on other people. To use Pi-hole away from home, connect back through a VPN such as WireGuard or Tailscale.</div>
+  </section>
+
+  <section class="section" aria-labelledby="upkeep">
+    <h2 class="title" id="upkeep">Keep it running</h2>
+    <ul class="list">
+      <li><b>Once a month</b>, update Pi-hole and the operating system:</li>
+    </ul>
+    <div class="code" style="margin-top:10px"><pre><code>pihole -up
+sudo apt update &amp;&amp; sudo apt full-upgrade -y</code></pre></div>
+    <ul class="list" style="margin-top:10px">
+      <li>Blocklists update themselves weekly. Run <code>pihole -g</code> to update them now.</li>
+      <li><b>If the Pi dies</b>, devices can't look up websites and it looks like the internet is down. Set the router's DNS back to automatic (or turn its DHCP back on) and everything works again without Pi-hole.</li>
+      <li>Back up your settings from <b>Settings → Teleporter</b> in the admin page after you've tuned it.</li>
+    </ul>
+  </section>
+
+  <section class="section" aria-labelledby="extras">
+    <h2 class="title" id="extras">Optional extras</h2>
+    <div class="cards">
+      <div class="card"><h3>More blocklists</h3>Add lists under <b>Lists</b> in the admin page, then run <code>pihole -g</code>. More lists block more, but also break more sites. <a href="https://github.com/hagezi/dns-blocklists" target="_blank" rel="noopener noreferrer">HaGeZi's lists</a> come in sizes from light to aggressive, plus threat-intelligence lists.</div>
+      <div class="card"><h3>Your own resolver with Unbound</h3>Instead of sending lookups to Quad9 or Cloudflare, the Pi can look them up itself so no single company sees all your browsing. <a href="https://docs.pi-hole.net/guides/dns/unbound/" target="_blank" rel="noopener noreferrer">Official Unbound guide</a>.</div>
+      <div class="card"><h3>Run it in Docker</h3>Already have a home server? Pi-hole runs as a container too. <a href="https://github.com/pi-hole/docker-pi-hole" target="_blank" rel="noopener noreferrer">docker-pi-hole</a>.</div>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="commands">
+    <h2 class="title" id="commands">Command cheat sheet</h2>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Command</th><th>What it does</th></tr></thead>
+        <tbody>
+          <tr><td><code>pihole status</code></td><td>Is it running and blocking?</td></tr>
+          <tr><td><code>pihole disable 5m</code></td><td>Pause blocking for 5 minutes (also <code>30s</code>, <code>1h</code>; no time means until you re-enable)</td></tr>
+          <tr><td><code>pihole enable</code></td><td>Turn blocking back on</td></tr>
+          <tr><td><code>pihole -q example.com</code></td><td>Which blocklists contain a domain</td></tr>
+          <tr><td><code>pihole -g</code></td><td>Download the latest blocklists</td></tr>
+          <tr><td><code>pihole -up</code></td><td>Update Pi-hole</td></tr>
+          <tr><td><code>pihole setpassword</code></td><td>Change the admin password</td></tr>
+          <tr><td><code>pihole reloaddns</code></td><td>Reload DNS after changing settings by hand</td></tr>
+          <tr><td><code>pihole -r</code></td><td>Repair or reconfigure the install</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="note" style="margin-top:12px">Full documentation: <a href="https://docs.pi-hole.net/" target="_blank" rel="noopener noreferrer">docs.pi-hole.net</a>. Written for Pi-hole v6.</p>
+  </section>
+
+  <footer>Part of <a href="./">sec-check</a> · <a href="news.html">Security news</a> · Built your app with AI? <a href="scan.html">Scan it for leaked keys</a></footer>
+</div>
+
+<script type="module">
+for (const block of document.querySelectorAll('.code')) {
+  const button = document.createElement('button');
+  button.type = 'button';
+  button.textContent = 'Copy';
+  button.setAttribute('aria-label', 'Copy command');
+  button.addEventListener('click', async () => {
+    try {
+      await navigator.clipboard.writeText(block.querySelector('code').textContent);
+      button.textContent = 'Copied';
+    } catch {
+      button.textContent = 'Select and copy';
+    }
+    setTimeout(() => { button.textContent = 'Copy'; }, 1600);
+  });
+  block.append(button);
+}
+</script>
+</body>
+</html>
